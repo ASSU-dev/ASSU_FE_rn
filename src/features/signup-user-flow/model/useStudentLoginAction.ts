@@ -8,6 +8,13 @@ import { ENV } from "@/shared/config/env";
 import { assertSuccess } from "../lib/assertSuccess";
 import { completeLogin } from "../lib/auth";
 import { getLoginErrorMessage } from "../lib/getLoginErrorMessage";
+import {
+	trackLogin,
+	trackLoginCancelled,
+	trackLoginFailed,
+	trackLoginStarted,
+	trackSignupStarted,
+} from "../lib/signupAnalytics";
 
 const SIGNUP_REQUIRED_ERROR_CODE = "MEMBER_4001";
 
@@ -62,12 +69,15 @@ export function useStudentLoginAction(
 					returnTo,
 				);
 				if (__DEV__) console.log("[LMS LOGIN] session saved", { homeRoute });
+				trackLogin("lms", role);
 				setWebViewVisible(false);
 				if (__DEV__) console.log("[LMS LOGIN] WebView close requested");
 				router.replace(homeRoute as never);
 				if (__DEV__) console.log("[LMS LOGIN] navigation requested");
 			} catch (error) {
+				trackLoginFailed("lms", error);
 				if (isSignupRequiredError(error)) {
+					trackSignupStarted("lms_unregistered");
 					setWebViewVisible(false);
 					onSignupRequired?.();
 					return;
@@ -87,6 +97,7 @@ export function useStudentLoginAction(
 	);
 
 	const handlePressLmsLogin = useCallback(async () => {
+		trackLoginStarted("lms");
 		if (ENV.SSU_TEST_SIDNO && ENV.SSU_TEST_STOKEN) {
 			await login({ sIdno: ENV.SSU_TEST_SIDNO, sToken: ENV.SSU_TEST_STOKEN });
 			return;
@@ -99,7 +110,10 @@ export function useStudentLoginAction(
 		loginWebView: {
 			visible: isWebViewVisible,
 			loginUrl: ENV.SSU_LOGIN_URL,
-			close: () => setWebViewVisible(false),
+			close: () => {
+				trackLoginCancelled("lms");
+				setWebViewVisible(false);
+			},
 			onVerifySuccess: login,
 		},
 	};
