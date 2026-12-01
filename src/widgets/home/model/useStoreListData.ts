@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import type { StoreCategory } from "@/entities/store";
+import { logStoreCategorySelected, type StoreCategory } from "@/entities/store";
 import { useSuggestionAdmins } from "@/entities/suggestion";
 import type { AdminFilterItem } from "@/features/map-filter";
 import { useGetUsablePartnershipQuery } from "@/features/store-list/api/useGetUsablePartnershipQuery";
@@ -34,6 +34,9 @@ export function useStoreListData({
 
 	// 카테고리 필터 토글
 	const toggleCategory = (category: StoreCategory) => {
+		if (selectedCategory !== category) {
+			logStoreCategorySelected(category, "store_list");
+		}
 		setSelectedCategory((prev) => (prev === category ? null : category));
 	};
 
