@@ -38,7 +38,7 @@ export function PartnershipSelectItem({
 			) : (
 				<CheckCircleOff width={22} height={22} />
 			)}
-			<View className="min-w-0 flex-1 gap-[6px]">
+			<View className="min-w-0 flex-1 gap-[3px]">
 				{conditionLine ? (
 					<Text
 						numberOfLines={2}
