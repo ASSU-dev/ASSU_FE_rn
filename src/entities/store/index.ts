@@ -12,7 +12,15 @@ export {
 	getPrimaryAdminName,
 	getPrimaryBenefit,
 	splitBenefitText,
+	toBenefitTextParts,
 } from "./lib/mapDisplay";
+export {
+	logLocationPermissionResult,
+	logStoreCategorySelected,
+	logStoreSearchCompleted,
+	type StoreCategoryEntryPoint,
+	type StoreSearchSource,
+} from "./lib/storeDiscoveryAnalytics";
 export type {
 	PaperContentResponseDto,
 	StoreBenefit,
