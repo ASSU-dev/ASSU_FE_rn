@@ -7,6 +7,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { logStoreCategorySelected, type StoreCategory } from "@/entities/store";
 import { CategoryChipRow, useMapFilterStore } from "@/features/map-filter";
 import { MapSearchBar, StudentMapView } from "@/widgets/map";
 
@@ -24,6 +25,10 @@ export function StudentMapPage() {
 		opacity: 1 - Math.min(1, Math.max(0, sheetPosition.value / headerHeight)),
 	}));
 	const { storeCategory, toggleStoreCategory } = useMapFilterStore();
+	const handleToggleCategory = (category: StoreCategory) => {
+		if (storeCategory !== category) logStoreCategorySelected(category, "map");
+		toggleStoreCategory(category);
+	};
 	const {
 		preSelectStoreId,
 		preSelectLat,
@@ -112,7 +117,7 @@ export function StudentMapPage() {
 				<CategoryChipRow
 					withShadow={!isSheetExpanded}
 					selectedCategory={storeCategory}
-					onToggleCategory={toggleStoreCategory}
+					onToggleCategory={handleToggleCategory}
 				/>
 			</View>
 		</View>

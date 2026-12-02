@@ -21,6 +21,7 @@ import { useDebounce } from "@/shared/lib/hooks/useDebounce";
 import { colorTokens } from "@/shared/styles/tokens";
 import { EmptyResultView } from "@/shared/ui/empty-state";
 import { SearchResultCard } from "@/widgets/map";
+import { useSearchCompletedTracking } from "../model/useSearchCompletedTracking";
 import { RecentSearchSection } from "./RecentSearchSection";
 
 type Role = "student" | "admin" | "partner";
@@ -49,8 +50,18 @@ export function MapSearchPage({
 		clearRecentSearches,
 	} = useRecentSearches();
 
-	const { data: searchResults = [], isLoading: isSearchLoading } =
-		useSearchStores(debouncedQuery.trim());
+	const {
+		data: searchResults = [],
+		isLoading: isSearchLoading,
+		isError: isSearchError,
+	} = useSearchStores(debouncedQuery.trim());
+	const { confirmSearch } = useSearchCompletedTracking({
+		enabled: role === "student",
+		currentQuery: debouncedQuery.trim(),
+		resultCount: searchResults.length,
+		isLoading: isSearchLoading,
+		isError: isSearchError,
+	});
 	// 검색 응답에 혜택 목록이 없으면 지도와 같은 제휴 목록의 extraCount로 "외 N가지 제휴"를 채운다.
 	const { data: usablePartnerships } = useGetUsablePartnershipQuery(
 		{ all: true },
@@ -111,7 +122,10 @@ export function MapSearchPage({
 							placeholder="찾으시는 제휴 가게가 없나요?"
 							placeholderTextColor={colorTokens.contentSecondary}
 							returnKeyType="search"
-							onSubmitEditing={() => addRecentSearch(query)}
+							onSubmitEditing={() => {
+								addRecentSearch(query);
+								confirmSearch(query, "typed");
+							}}
 							style={{
 								margin: 0,
 								padding: 0,
@@ -133,6 +147,7 @@ export function MapSearchPage({
 					onSelect={(keyword) => {
 						setQuery(keyword);
 						addRecentSearch(keyword);
+						confirmSearch(keyword, "recent");
 					}}
 					onRemove={removeRecentSearch}
 					onClearAll={clearRecentSearches}
@@ -161,6 +176,7 @@ export function MapSearchPage({
 									role === "student" && onStorePress && item.storeId
 										? () => {
 												addRecentSearch(debouncedQuery);
+												confirmSearch(debouncedQuery, "typed");
 												onStorePress(item);
 											}
 										: undefined
