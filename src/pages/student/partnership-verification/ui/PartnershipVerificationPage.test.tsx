@@ -49,9 +49,10 @@ const INDIVIDUAL_BENEFIT: PartnershipBenefit = {
 	adminId: 10,
 	manager: "IT대학 학생회",
 	contents: "음료 1잔 무료",
-	goods: [],
-	people: 1,
-	cost: null,
+	benefitCondition: null,
+	benefit: "음료 1잔 무료",
+	caution: null,
+	minPeople: null,
 	type: "INDIVIDUAL",
 };
 
@@ -61,7 +62,9 @@ const GROUP_BENEFIT: PartnershipBenefit = {
 	adminId: 11,
 	manager: "총학생회",
 	contents: "4인 이상 10% 할인",
-	people: 4,
+	benefitCondition: "4인 이상 이용 시",
+	benefit: "10% 할인",
+	minPeople: 4,
 	type: "GROUP",
 };
 
