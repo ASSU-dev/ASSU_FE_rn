@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { getPostAuthRoute } from "../lib/auth";
 import { pickUploadFile } from "../lib/pickUploadFile";
+import { trackSignupStarted } from "../lib/signupAnalytics";
 import type { SignupFlowUiContextValue } from "./flowUiContext";
 import {
 	INITIAL_NOTICE_DIALOG_STATE,
@@ -156,6 +157,8 @@ export function useSignupFlowController() {
 	});
 
 	const sendIdentityVerificationCode = () => sendCode(form.identity.phone);
+	const resendIdentityVerificationCode = () =>
+		sendCode(form.identity.phone, "resend");
 
 	const handlePickAdminSeal = useCallback(async () => {
 		const file = await pickUploadFile();
@@ -170,7 +173,7 @@ export function useSignupFlowController() {
 	const overlays = useSignupOverlays({
 		adminOfficeAddressId: form.admin.officeAddressId,
 		partnerOfficeAddressId: form.partner.officeAddressId,
-		onSendVerificationCode: sendIdentityVerificationCode,
+		onResendVerificationCode: resendIdentityVerificationCode,
 		onSelectAdminOfficeAddress: setAdminOfficeAddress,
 		onSelectPartnerOfficeAddress: setPartnerOfficeAddress,
 	});
@@ -296,7 +299,10 @@ export function useSignupFlowController() {
 			onPressLogin: handlePressLogin,
 			isLoginPending: isCommonLoginPending,
 			onPressLmsLogin: handlePressLmsLogin,
-			onPressSignup: () => goTo("identity"),
+			onPressSignup: () => {
+				trackSignupStarted("signup_button");
+				goTo("identity");
+			},
 		}),
 		[
 			form.auth.email,

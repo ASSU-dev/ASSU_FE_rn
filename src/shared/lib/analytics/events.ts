@@ -72,6 +72,67 @@ type GroupParticipantVerifiedParams = {
 	group_size: number;
 };
 
+export type SignupRole = "student" | "partner" | "admin";
+export type SignupEntryPoint = "signup_button" | "lms_unregistered";
+export type SignupAgreement = "all" | "privacy" | "marketing";
+
+export type SignupStepName =
+	| "identity"
+	| "role"
+	| "school"
+	| "student_lms"
+	| "student_agreement"
+	| "partner_credentials"
+	| "partner_company"
+	| "partner_business_registration"
+	| "admin_credentials"
+	| "admin_organization_type"
+	| "admin_organization_info"
+	| "admin_seal"
+	| "complete";
+
+export type SignupFailStage =
+	| "phone_send"
+	| "phone_verify"
+	| "student_lms"
+	| "email_check"
+	| "signup_submit";
+
+export type SignupFailReason =
+	| "invalid_input"
+	| "duplicate_account"
+	| "duplicate_email"
+	| "missing_lms_auth"
+	| "request_failed"
+	| "connection_failed";
+
+export type LoginMethod = "email" | "lms";
+
+export type LoginFailReason =
+	| "invalid_credentials"
+	| "account_pending"
+	| "unregistered"
+	| "request_failed"
+	| "connection_failed";
+
+type SignupStartedParams = { entry_point: SignupEntryPoint };
+type SignupRoleSelectedParams = { role: SignupRole };
+type SignupAgreementToggledParams = {
+	agreement: SignupAgreement;
+	state: "checked" | "unchecked";
+};
+type SignupStepParams = { step: SignupStepName; role?: SignupRole };
+type SignupFailedParams = {
+	fail_stage: SignupFailStage;
+	fail_reason: SignupFailReason;
+	role?: SignupRole;
+};
+type SignUpParams = { method: SignupRole };
+type LoginParams = { method: LoginMethod; role?: SignupRole };
+type LoginStartedParams = { method: LoginMethod };
+type LoginFailedParams = { method: LoginMethod; fail_reason: LoginFailReason };
+type LoginCancelledParams = { method: LoginMethod };
+
 export type AnalyticsEventMap = {
 	partnership_started: PartnershipStartedParams;
 	auth_method_selected: AuthMethodSelectedParams;
@@ -80,4 +141,18 @@ export type AnalyticsEventMap = {
 	partnership_auth_failed: PartnershipAuthFailedParams;
 	partnership_usage_completed: PartnershipUsageCompletedParams;
 	group_participant_verified: GroupParticipantVerifiedParams;
+	signup_started: SignupStartedParams;
+	signup_role_selected: SignupRoleSelectedParams;
+	signup_agreement_toggled: SignupAgreementToggledParams;
+	signup_step_viewed: SignupStepParams;
+	signup_step_completed: SignupStepParams;
+	signup_failed: SignupFailedParams;
+	phone_verification_code_sent: { request_type: "initial" | "resend" };
+	phone_verification_expired: Record<string, never>;
+	signup_lms_cancelled: Record<string, never>;
+	sign_up: SignUpParams;
+	login_started: LoginStartedParams;
+	login_failed: LoginFailedParams;
+	login_cancelled: LoginCancelledParams;
+	login: LoginParams;
 };

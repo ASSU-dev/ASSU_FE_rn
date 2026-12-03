@@ -2,6 +2,11 @@ import { useCallback } from "react";
 import { Alert } from "react-native";
 import { apiInstance, getApiErrorMessage } from "@/shared/api";
 import { assertRequestSucceeded } from "../lib/assertSuccess";
+import {
+	toSignupFailReason,
+	trackSignUp,
+	trackSignupFailed,
+} from "../lib/signupAnalytics";
 import { toAdminSignupBody } from "./signupPayloadAdapters";
 import type { SignupFormState } from "./types";
 
@@ -27,8 +32,14 @@ export function useAdminSignupAction({ form, onSuccess, onFailure }: Params) {
 				},
 			});
 			assertRequestSucceeded(response.data, "관리자 회원가입에 실패했습니다.");
+			trackSignUp("ADMIN");
 			onSuccess();
 		} catch (error) {
+			trackSignupFailed({
+				failStage: "signup_submit",
+				failReason: toSignupFailReason(error),
+				role: "ADMIN",
+			});
 			Alert.alert(
 				"회원가입 실패",
 				getApiErrorMessage(

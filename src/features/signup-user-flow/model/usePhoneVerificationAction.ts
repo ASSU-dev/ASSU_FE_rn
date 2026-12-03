@@ -3,6 +3,11 @@ import { Alert } from "react-native";
 import { getApiErrorMessage } from "@/shared/api";
 import { useCheckAuthNumberMutation } from "../api/useCheckAuthNumberMutation";
 import { useCheckPhoneAvailabilityAndSendAuthNumberMutation } from "../api/useCheckPhoneAvailabilityAndSendAuthNumberMutation";
+import {
+	toSignupFailReason,
+	trackPhoneVerificationCodeSent,
+	trackSignupFailed,
+} from "../lib/signupAnalytics";
 
 /** 서버가 요구하는 휴대폰 번호 형식 (PhoneAuthSendRequestDTO.phoneNumber) */
 const PHONE_NUMBER_PATTERN = /^010\d{8}$/;
@@ -29,9 +34,13 @@ export function usePhoneVerificationAction({
 	const verifyMutation = useCheckAuthNumberMutation();
 
 	const sendCode = useCallback(
-		async (phone: string) => {
+		async (phone: string, requestType: "initial" | "resend" = "initial") => {
 			const phoneNumber = normalizePhoneNumber(phone);
 			if (!PHONE_NUMBER_PATTERN.test(phoneNumber)) {
+				trackSignupFailed({
+					failStage: "phone_send",
+					failReason: "invalid_input",
+				});
 				Alert.alert(
 					"전화번호 확인",
 					"010으로 시작하는 11자리 숫자를 입력해주세요.",
@@ -44,8 +53,13 @@ export function usePhoneVerificationAction({
 				if (response.isSuccess === false) {
 					throw new Error(response.message ?? "인증번호 발송에 실패했습니다.");
 				}
+				trackPhoneVerificationCodeSent(requestType);
 				onCodeSent();
 			} catch (error) {
+				trackSignupFailed({
+					failStage: "phone_send",
+					failReason: toSignupFailReason(error),
+				});
 				Alert.alert(
 					"인증번호 발송 실패",
 					getApiErrorMessage(error, "인증번호 발송에 실패했습니다."),
@@ -70,6 +84,10 @@ export function usePhoneVerificationAction({
 				onVerified();
 			} catch (error) {
 				onVerifyFailed();
+				trackSignupFailed({
+					failStage: "phone_verify",
+					failReason: toSignupFailReason(error),
+				});
 				Alert.alert(
 					"인증 실패",
 					getApiErrorMessage(error, "전화번호 인증에 실패했습니다."),

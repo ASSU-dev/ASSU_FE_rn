@@ -4,6 +4,7 @@ import type { SignupSchool } from "@/entities/signup";
 import { USER_TYPE, type UserType } from "@/entities/user/model/types";
 import type { AddressSearchItem } from "@/shared/ui/address-search";
 import { useCountdownTimer } from "../hooks/useCountdownTimer";
+import { trackSignupRoleSelected } from "../lib/signupAnalytics";
 import { findAdminCollegeOption, findAdminDepartmentOption } from "./admin";
 import { getNextAgreementState } from "./agreements";
 import { getSignupFlowConfig, getSignupFlowVariant } from "./flowConfig";
@@ -151,7 +152,10 @@ export function useSignupUserFlow() {
 		timer.start();
 	};
 
-	const setRole = (role: UserType) =>
+	const setRole = (role: UserType) => {
+		if (getValues("role") !== role) {
+			trackSignupRoleSelected(role);
+		}
 		updateForm((prev) => ({
 			...prev,
 			role,
@@ -167,6 +171,7 @@ export function useSignupUserFlow() {
 				role === USER_TYPE.ADMIN ? prev.admin : DEFAULT_SIGNUP_FORM_STATE.admin,
 			agreements: DEFAULT_SIGNUP_FORM_STATE.agreements,
 		}));
+	};
 	const setSchool = (school: SignupSchool) =>
 		setSectionField("student", "school", school);
 	const setStudentMajor = (major: string) =>

@@ -3,6 +3,11 @@ import { Alert } from "react-native";
 import { useSSUAuthMutation } from "@/features/signup-user-flow/api/useSSUAuthMutation";
 import { ENV } from "@/shared/config/env";
 import { assertSuccess } from "../lib/assertSuccess";
+import {
+	toSignupFailReason,
+	trackSignupFailed,
+	trackSignupLmsCancelled,
+} from "../lib/signupAnalytics";
 
 type OnVerifiedParams = {
 	sIdno: string;
@@ -32,6 +37,11 @@ export function useStudentVerificationAction(
 					name: response.result.name,
 				});
 			} catch (error) {
+				trackSignupFailed({
+					failStage: "student_lms",
+					failReason: toSignupFailReason(error),
+					role: "STUDENT",
+				});
 				Alert.alert(
 					"인증 실패",
 					error instanceof Error
@@ -56,7 +66,10 @@ export function useStudentVerificationAction(
 		webView: {
 			visible: isWebViewVisible,
 			loginUrl: ENV.SSU_LOGIN_URL,
-			close: () => setWebViewVisible(false),
+			close: () => {
+				trackSignupLmsCancelled();
+				setWebViewVisible(false);
+			},
 			onVerifySuccess: verify,
 		},
 	};
