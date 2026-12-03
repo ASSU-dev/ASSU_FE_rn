@@ -18,14 +18,20 @@ describe("매장 발견 GA 이벤트 파라미터", () => {
 		{
 			granted: true,
 			canAskAgain: true,
-			expected: { result: "granted", can_ask_again: "true" },
+			expected: {
+				permission_result: "granted",
+				permission_can_ask_again: "true",
+			},
 		},
 		{
 			granted: false,
 			canAskAgain: false,
-			expected: { result: "denied", can_ask_again: "false" },
+			expected: {
+				permission_result: "denied",
+				permission_can_ask_again: "false",
+			},
 		},
-	])("위치 권한 응답을 허용/거절 범주로 기록한다 ($expected.result)", ({
+	])("위치 권한 응답을 허용/거절 범주로 기록한다 ($expected.permission_result)", ({
 		granted,
 		canAskAgain,
 		expected,
@@ -42,7 +48,7 @@ describe("매장 발견 GA 이벤트 파라미터", () => {
 		logStoreCategorySelected("CAFE", "map");
 
 		expect(logEvent).toHaveBeenCalledWith("store_category_selected", {
-			category: "CAFE",
+			store_category: "CAFE",
 			entry_point: "map",
 		});
 	});
@@ -50,15 +56,15 @@ describe("매장 발견 GA 이벤트 파라미터", () => {
 	it.each([
 		{ resultCount: 3, hasResult: "true" },
 		{ resultCount: 0, hasResult: "false" },
-	])("검색 결과 $resultCount건이면 has_result를 $hasResult로 기록한다", ({
+	])("검색 결과 $resultCount건이면 search_has_result를 $hasResult로 기록한다", ({
 		resultCount,
 		hasResult,
 	}) => {
 		logStoreSearchCompleted({ resultCount, source: "typed" });
 
 		expect(logEvent).toHaveBeenCalledWith("student_store_search_completed", {
-			result_count: resultCount,
-			has_result: hasResult,
+			search_result_count: resultCount,
+			search_has_result: hasResult,
 			search_source: "typed",
 		});
 	});
@@ -68,8 +74,8 @@ describe("매장 발견 GA 이벤트 파라미터", () => {
 
 		const params = jest.mocked(logEvent).mock.calls[0][1] ?? {};
 		expect(Object.keys(params)).toEqual([
-			"result_count",
-			"has_result",
+			"search_result_count",
+			"search_has_result",
 			"search_source",
 		]);
 	});
