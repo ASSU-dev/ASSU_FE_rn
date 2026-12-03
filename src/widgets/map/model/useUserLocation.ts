@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { Alert, Linking } from "react-native";
 
+import { logLocationPermissionResult } from "@/entities/store";
 import { SOONGSIL } from "@/shared/config/map";
 import type { LatLng } from "@/shared/types/map";
 
@@ -26,6 +27,11 @@ export function useUserLocation() {
 
 				if (permission.status !== "granted" && permission.canAskAgain) {
 					permission = await Location.requestForegroundPermissionsAsync();
+					// 시스템 팝업이 실제로 뜬 경우만 기록한다 (화면 이탈 여부와 무관하게 응답은 확정됨)
+					logLocationPermissionResult({
+						granted: permission.status === "granted",
+						canAskAgain: permission.canAskAgain,
+					});
 					if (!isActive) return;
 				}
 

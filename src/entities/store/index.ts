@@ -12,6 +12,7 @@ export {
 	getPrimaryAdminName,
 	getPrimaryBenefit,
 	splitBenefitText,
+	toBenefitTextParts,
 } from "./lib/mapDisplay";
 export {
 	findStoreListById,
@@ -24,6 +25,13 @@ export {
 	toStoreAnalyticsItem,
 	toStoreAnalyticsItems,
 } from "./lib/storeAnalytics";
+export {
+	logLocationPermissionResult,
+	logStoreCategorySelected,
+	logStoreSearchCompleted,
+	type StoreCategoryEntryPoint,
+	type StoreSearchSource,
+} from "./lib/storeDiscoveryAnalytics";
 export type {
 	PaperContentResponseDto,
 	StoreBenefit,
