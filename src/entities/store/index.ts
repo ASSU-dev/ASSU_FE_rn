@@ -15,6 +15,17 @@ export {
 	toBenefitTextParts,
 } from "./lib/mapDisplay";
 export {
+	findStoreListById,
+	logStoreSelect,
+	logStoreView,
+	STORE_CONTENT_TYPE,
+	STORE_LIST,
+	type StoreList,
+	type StoreListId,
+	toStoreAnalyticsItem,
+	toStoreAnalyticsItems,
+} from "./lib/storeAnalytics";
+export {
 	logLocationPermissionResult,
 	logStoreCategorySelected,
 	logStoreSearchCompleted,
