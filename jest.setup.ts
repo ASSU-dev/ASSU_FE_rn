@@ -5,9 +5,9 @@ jest.mock("react-native-reanimated", () =>
 	require("react-native-reanimated/mock"),
 );
 
-// analytics 모듈이 네이티브 모듈 없이도 import되도록 막는다.
+// Firebase는 import 시점에 네이티브 모듈을 찾으므로 Jest에서는 SDK 전체를 대체한다.
 jest.mock("@react-native-firebase/analytics", () => ({
-	getAnalytics: jest.fn(),
+	getAnalytics: jest.fn(() => ({})),
 	logEvent: jest.fn(() => Promise.resolve()),
 	setAnalyticsCollectionEnabled: jest.fn(() => Promise.resolve()),
 }));

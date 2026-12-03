@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { DefaultImageMagazine, SaleTag } from "@/shared/assets/icons";
 import { MarqueeText } from "@/shared/ui/marquee-text";
 
@@ -26,7 +26,7 @@ export function CurationStoreCard({
 				{profileImageUrl ? (
 					<Image
 						source={{ uri: profileImageUrl }}
-						className="absolute inset-0"
+						style={StyleSheet.absoluteFill}
 						contentFit="cover"
 						cachePolicy="memory-disk"
 						recyclingKey={profileImageUrl}
