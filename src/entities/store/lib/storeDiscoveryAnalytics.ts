@@ -19,8 +19,8 @@ export function logLocationPermissionResult({
 	canAskAgain: boolean;
 }) {
 	logEvent("location_permission_result", {
-		result: granted ? "granted" : "denied",
-		can_ask_again: canAskAgain ? "true" : "false",
+		permission_result: granted ? "granted" : "denied",
+		permission_can_ask_again: canAskAgain ? "true" : "false",
 	});
 }
 
@@ -30,14 +30,14 @@ export function logStoreCategorySelected(
 	entryPoint: StoreCategoryEntryPoint,
 ) {
 	logEvent("store_category_selected", {
-		category,
+		store_category: category,
 		entry_point: entryPoint,
 	});
 }
 
 /**
  * 학생 매장 검색 결과 확인 — 검색어 원문은 개인정보 기준에 따라 전송하지 않는다.
- * has_result로 "검색 결과가 없는 비율"을 본다.
+ * search_has_result로 "검색 결과가 없는 비율"을 본다.
  */
 export function logStoreSearchCompleted({
 	resultCount,
@@ -47,8 +47,8 @@ export function logStoreSearchCompleted({
 	source: StoreSearchSource;
 }) {
 	logEvent("student_store_search_completed", {
-		result_count: resultCount,
-		has_result: resultCount > 0 ? "true" : "false",
+		search_result_count: resultCount,
+		search_has_result: resultCount > 0 ? "true" : "false",
 		search_source: source,
 	});
 }
