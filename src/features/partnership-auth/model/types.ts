@@ -34,6 +34,11 @@ export interface PartnershipUsagePayload {
 	userIds?: number[];
 }
 
+export interface PartnershipUsageResult {
+	// true: 이번 요청으로 스탬프 적립 / false: 오늘 이미 적립 / undefined: 서버가 값을 주지 않음
+	stampApplied?: boolean;
+}
+
 export interface GroupCertificationSession {
 	sessionId: number;
 	requiredPeople: number;
