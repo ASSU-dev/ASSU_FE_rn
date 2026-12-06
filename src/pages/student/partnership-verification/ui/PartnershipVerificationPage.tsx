@@ -85,7 +85,7 @@ export function PartnershipVerificationPage() {
 			}
 			router.replace({
 				pathname: "/(protected)/student/partnership-complete",
-				params: { benefit: benefit.contents },
+				params: { benefit: benefit.benefit },
 			});
 		} catch {
 			trackEvent("partnership_auth_failed", {
