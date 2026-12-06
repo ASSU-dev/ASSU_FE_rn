@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { logStoreCategorySelected, type StoreCategory } from "@/entities/store";
 import { CategoryItem } from "@/entities/store/ui/CategoryItem";
 import {
 	Bar,
@@ -39,6 +40,14 @@ export function HomeTabSection({ stampCount }: HomeTabSectionProps) {
 	const router = useRouter();
 	const [activeTab, setActiveTab] = useState<Tab>("category");
 
+	const openStoreListByCategory = (category: StoreCategory) => {
+		logStoreCategorySelected(category, "home");
+		router.push({
+			pathname: "/(protected)/student/store-list",
+			params: { category },
+		});
+	};
+
 	return (
 		<View>
 			<View className="flex-row border-b border-neutral">
@@ -71,12 +80,7 @@ export function HomeTabSection({ stampCount }: HomeTabSectionProps) {
 								key={cat.value}
 								icon={cat.icon}
 								label={cat.label}
-								onPress={() =>
-									router.push({
-										pathname: "/(protected)/student/store-list",
-										params: { category: cat.value },
-									})
-								}
+								onPress={() => openStoreListByCategory(cat.value)}
 							/>
 						))}
 					</View>
@@ -86,12 +90,7 @@ export function HomeTabSection({ stampCount }: HomeTabSectionProps) {
 								key={cat.value}
 								icon={cat.icon}
 								label={cat.label}
-								onPress={() =>
-									router.push({
-										pathname: "/(protected)/student/store-list",
-										params: { category: cat.value },
-									})
-								}
+								onPress={() => openStoreListByCategory(cat.value)}
 							/>
 						))}
 					</View>

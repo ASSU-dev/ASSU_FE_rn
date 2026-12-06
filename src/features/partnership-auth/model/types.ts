@@ -1,12 +1,16 @@
+import type { AuthMethod, EntryPoint } from "@/shared/lib/analytics/events";
+
 export interface PartnershipBenefit {
 	id: number;
 	adminId: number;
 	manager: string;
 	contents: string;
 	partnershipPeriod?: string;
-	goods: string[];
-	people: number | null;
-	cost: number | null;
+	benefitCondition: string | null;
+	benefit: string;
+	caution: string | null;
+	/** 그룹 인증 최소 인원 — 2명 이상이면 그룹 인증 혜택 */
+	minPeople: number | null;
 	type: "INDIVIDUAL" | "GROUP";
 	startDate?: string;
 	endDate?: string;
@@ -42,6 +46,12 @@ export interface GroupCertificationSession {
 	status: "WAITING" | "COMPLETED";
 	userIds: number[];
 	role: "REPRESENTATIVE" | "PARTICIPANT";
+}
+
+// GA 이벤트 파라미터를 혜택 선택 이후 화면까지 이어 주기 위해 보관한다.
+export interface PartnershipAnalyticsContext {
+	entryPoint?: EntryPoint;
+	authMethod: AuthMethod;
 }
 
 export interface GroupCertificationSessionDetail {

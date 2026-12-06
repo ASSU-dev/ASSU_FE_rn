@@ -6,6 +6,7 @@ import { useProfileImageQuery } from "@/entities/user/api/useProfileImageQuery";
 import { useStudentProfileQuery } from "@/entities/user/api/useStudentProfileQuery";
 import { useUserBasicInfo } from "@/entities/user/model/useUserBasicInfo";
 import {
+	buildGroupUsageParams,
 	StampAlreadyAppliedDialog,
 	usePartnershipAuthStore,
 	usePartnershipUsageMutation,
@@ -14,6 +15,7 @@ import {
 	PartnershipGroupStatus,
 	PartnershipTicket,
 } from "@/shared/assets/icons";
+import { trackEvent } from "@/shared/lib/analytics/trackEvent";
 import { colorTokens } from "@/shared/styles/tokens";
 import { MediumButton } from "@/shared/ui/buttons/SubmitButton";
 import { PageLayout } from "@/shared/ui/layout";
@@ -36,6 +38,9 @@ export function PartnershipVerificationPage() {
 	const store = usePartnershipAuthStore((state) => state.store);
 	const benefit = usePartnershipAuthStore((state) => state.selectedBenefit);
 	const groupSession = usePartnershipAuthStore((state) => state.groupSession);
+	const analyticsContext = usePartnershipAuthStore(
+		(state) => state.analyticsContext,
+	);
 	const recordUsage = usePartnershipUsageMutation();
 	const [isStampNoticeOpen, setIsStampNoticeOpen] = useState(false);
 	const studentDetails = [
@@ -80,6 +85,19 @@ export function PartnershipVerificationPage() {
 					contentId: benefit.id,
 					userIds: benefit.type === "GROUP" ? groupSession?.userIds : undefined,
 				});
+				// 이용 완료는 사용 내역이 기록되는 개인 인증과 단체 대표자만 보낸다.
+				trackEvent("partnership_usage_completed", {
+					store_id: store.storeId,
+					content_id: benefit.id,
+					benefit_type: benefit.type === "GROUP" ? "group" : "individual",
+					auth_method: analyticsContext?.authMethod ?? "direct",
+					...(benefit.type === "GROUP" && groupSession
+						? buildGroupUsageParams(
+								groupSession.requiredPeople,
+								groupSession.count,
+							)
+						: {}),
+				});
 				// 오늘 이미 스탬프 적립 — 제휴 이용은 정상 기록되므로 안내 후 완료 화면으로 이동
 				if (stampApplied === false) {
 					setIsStampNoticeOpen(true);
@@ -88,6 +106,12 @@ export function PartnershipVerificationPage() {
 			}
 			goToComplete();
 		} catch {
+			trackEvent("partnership_auth_failed", {
+				fail_stage: "usage_record",
+				fail_reason: "request_failed",
+				store_id: store.storeId,
+				auth_method: analyticsContext?.authMethod,
+			});
 			Alert.alert("처리 실패", "제휴 사용내역을 기록하지 못했습니다.");
 		}
 	};
@@ -166,10 +190,10 @@ export function PartnershipVerificationPage() {
 				<View className="mt-[6px] min-h-[84px] flex-row items-start rounded-[8px] border-2 border-primary bg-primary-tint px-[14px] py-[12px]">
 					<View className="min-w-0 flex-1 gap-[2px] pr-[10px]">
 						<Text className="text-sm font-medium text-content-primary">
-							{benefit?.contents ?? "선택한 제휴 혜택"}
+							{benefit?.benefitCondition || "선택한 제휴 혜택"}
 						</Text>
 						<Text className="text-[20px] font-semibold text-primary">
-							{benefit?.goods.join(", ") || "개인 혜택"}
+							{benefit?.benefit || "개인 혜택"}
 						</Text>
 					</View>
 					<Text className="max-w-[110px] shrink self-center rounded-[999px] bg-neutral px-gutter py-[6px] text-center text-[14px] font-semibold text-content-primary">

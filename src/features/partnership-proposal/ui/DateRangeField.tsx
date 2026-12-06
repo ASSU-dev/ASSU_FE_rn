@@ -3,7 +3,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { Modal, Platform, Pressable, Text, View } from "react-native";
 import { colorTokens } from "@/shared/styles/tokens";
 import { formatDate } from "@/shared/utils";
-import { useDatePicker } from "../model";
+import { parseLocalDateString, useDatePicker } from "../model";
 
 interface Props {
 	startDate: string | null;
@@ -13,11 +13,12 @@ interface Props {
 	isDateOrderInvalid: boolean;
 }
 
-const formatDisplay = (d: string | null) => (d ? formatDate(d) : "YYYY.MM.DD");
+const formatDisplay = (d: string | null) =>
+	d ? formatDate(parseLocalDateString(d)) : "YYYY.MM.DD";
 
 const getEndDateMinimum = (startDate: string | null): Date | undefined => {
 	if (!startDate) return undefined;
-	const d = new Date(startDate);
+	const d = parseLocalDateString(startDate);
 	d.setDate(d.getDate() + 1);
 	return d;
 };

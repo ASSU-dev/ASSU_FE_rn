@@ -8,7 +8,7 @@ type AddressSearchTarget = "partner" | "admin" | null;
 type UseSignupOverlaysParams = {
 	adminOfficeAddressId: string | null;
 	partnerOfficeAddressId: string | null;
-	onSendVerificationCode: () => void;
+	onResendVerificationCode: () => void;
 	onSelectAdminOfficeAddress: (item: AddressSearchItem) => void;
 	onSelectPartnerOfficeAddress: (item: AddressSearchItem) => void;
 };
@@ -16,7 +16,7 @@ type UseSignupOverlaysParams = {
 export function useSignupOverlays({
 	adminOfficeAddressId,
 	partnerOfficeAddressId,
-	onSendVerificationCode,
+	onResendVerificationCode,
 	onSelectAdminOfficeAddress,
 	onSelectPartnerOfficeAddress,
 }: UseSignupOverlaysParams) {
@@ -42,7 +42,7 @@ export function useSignupOverlays({
 			open: () => setResendSheetVisible(true),
 			close: () => setResendSheetVisible(false),
 			action: () => {
-				onSendVerificationCode();
+				onResendVerificationCode();
 				setResendSheetVisible(false);
 			},
 		},

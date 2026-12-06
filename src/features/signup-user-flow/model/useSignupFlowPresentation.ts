@@ -1,7 +1,9 @@
 import { router } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { USER_TYPE } from "@/entities/user/model/types";
+import { trackSignupAgreementToggled } from "../lib/signupAnalytics";
 import { getAdminCompletionName } from "./admin";
+import { useSignupStepTracking } from "./useSignupStepTracking";
 import { useSignupUserFlow } from "./useSignupUserFlow";
 
 export function useSignupFlowPresentation() {
@@ -17,6 +19,12 @@ export function useSignupFlowPresentation() {
 		setAgreeMarketing,
 		activateStudentInput3,
 	} = flow;
+
+	useSignupStepTracking(
+		step,
+		form.role,
+		step === "identity" && form.identity.isCodeSent && flow.isCountdownExpired,
+	);
 
 	useEffect(() => {
 		if (step !== "login1") {
@@ -80,15 +88,21 @@ export function useSignupFlowPresentation() {
 
 		return {
 			onToggleAgreeAll: () => {
+				trackSignupAgreementToggled("all", !form.agreements.agreeAll);
 				toggleAgreementAndActivate(form.agreements.agreeAll, setAgreeAll);
 			},
 			onToggleAgreePrivacy: () => {
+				trackSignupAgreementToggled("privacy", !form.agreements.agreePrivacy);
 				toggleAgreementAndActivate(
 					form.agreements.agreePrivacy,
 					setAgreePrivacy,
 				);
 			},
 			onToggleAgreeMarketing: () => {
+				trackSignupAgreementToggled(
+					"marketing",
+					!form.agreements.agreeMarketing,
+				);
 				toggleAgreementAndActivate(
 					form.agreements.agreeMarketing,
 					setAgreeMarketing,

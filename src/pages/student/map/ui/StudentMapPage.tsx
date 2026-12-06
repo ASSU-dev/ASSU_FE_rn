@@ -7,7 +7,13 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import {
+	logStoreCategorySelected,
+	STORE_LIST,
+	type StoreCategory,
+} from "@/entities/store";
 import { CategoryChipRow, useMapFilterStore } from "@/features/map-filter";
+import { trackEvent } from "@/shared/lib/analytics/trackEvent";
 import { MapSearchBar, StudentMapView } from "@/widgets/map";
 
 /** MapSearchBar(insets.top + 12 + 44 + 12) 바로 아래 */
@@ -24,6 +30,10 @@ export function StudentMapPage() {
 		opacity: 1 - Math.min(1, Math.max(0, sheetPosition.value / headerHeight)),
 	}));
 	const { storeCategory, toggleStoreCategory } = useMapFilterStore();
+	const handleToggleCategory = (category: StoreCategory) => {
+		if (storeCategory !== category) logStoreCategorySelected(category, "map");
+		toggleStoreCategory(category);
+	};
 	const {
 		preSelectStoreId,
 		preSelectLat,
@@ -46,6 +56,19 @@ export function StudentMapPage() {
 
 	const pinnedStoreId = preSelectStoreId ? Number(preSelectStoreId) : undefined;
 
+	// 일반 카드와 고정 카드는 같은 카드·같은 이동이라 진입 경로를 map_card 하나로 기록한다.
+	const handleCertify = (storeId: string | number) => {
+		const numericStoreId = Number(storeId);
+		trackEvent("partnership_started", {
+			entry_point: "map_card",
+			store_id: Number.isFinite(numericStoreId) ? numericStoreId : undefined,
+		});
+		router.push({
+			pathname: "/(protected)/student/partnership-benefit-select",
+			params: { storeId, entryPoint: "map_card" },
+		});
+	};
+
 	return (
 		<View className="flex-1 bg-canvas">
 			<StudentMapView
@@ -53,18 +76,17 @@ export function StudentMapPage() {
 				headerHeight={headerHeight}
 				isSheetExpanded={isSheetExpanded}
 				onSheetExpandedChange={setIsSheetExpanded}
-				onStorePress={(store) =>
+				onStorePress={(store, list) =>
 					router.push({
 						pathname: "/(protected)/student/store/[storeId]/detail",
-						params: { storeId: store.id, storeName: store.name },
+						params: {
+							storeId: store.id,
+							storeName: store.name,
+							source: list.id,
+						},
 					})
 				}
-				onCertifyPress={(store) =>
-					router.push({
-						pathname: "/(protected)/student/partnership-benefit-select",
-						params: { storeId: store.id },
-					})
-				}
+				onCertifyPress={(store) => handleCertify(store.id)}
 				initialStoreId={preSelectStoreId}
 				initialLat={preSelectLat ? Number(preSelectLat) : undefined}
 				initialLng={preSelectLng ? Number(preSelectLng) : undefined}
@@ -78,18 +100,16 @@ export function StudentMapPage() {
 						? () =>
 								router.push({
 									pathname: "/(protected)/student/store/[storeId]/detail",
-									params: { storeId: pinnedStoreId, storeName: preSelectName },
+									params: {
+										storeId: pinnedStoreId,
+										storeName: preSelectName,
+										source: STORE_LIST.mapMarker.id,
+									},
 								})
 						: undefined
 				}
 				onPinnedStoreCertifyPress={
-					pinnedStoreId
-						? () =>
-								router.push({
-									pathname: "/(protected)/student/partnership-benefit-select",
-									params: { storeId: pinnedStoreId },
-								})
-						: undefined
+					pinnedStoreId ? () => handleCertify(pinnedStoreId) : undefined
 				}
 			/>
 			<Animated.View
@@ -112,7 +132,7 @@ export function StudentMapPage() {
 				<CategoryChipRow
 					withShadow={!isSheetExpanded}
 					selectedCategory={storeCategory}
-					onToggleCategory={toggleStoreCategory}
+					onToggleCategory={handleToggleCategory}
 				/>
 			</View>
 		</View>
