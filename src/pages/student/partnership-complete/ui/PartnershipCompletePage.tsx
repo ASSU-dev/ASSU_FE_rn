@@ -6,7 +6,6 @@ import { PageLayout } from "@/shared/ui/layout";
 
 export function PartnershipCompletePage() {
 	const { benefit } = useLocalSearchParams<{ benefit: string }>();
-	const benefitText = benefit?.replace(/^.*?,\s*/, "") ?? "혜택";
 	const resetPartnershipAuth = usePartnershipAuthStore((state) => state.reset);
 
 	const goHome = () => {
@@ -30,7 +29,7 @@ export function PartnershipCompletePage() {
 						제휴인증 완료
 					</Text>
 					<Text className="w-full text-center text-lg font-regular leading-caption tracking-caption text-content-secondary">
-						{benefitText} 혜택이 제공됩니다
+						{benefit ?? "제휴 혜택"}
 					</Text>
 				</View>
 
