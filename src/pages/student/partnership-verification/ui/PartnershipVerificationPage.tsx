@@ -6,7 +6,6 @@ import { useProfileImageQuery } from "@/entities/user/api/useProfileImageQuery";
 import { useStudentProfileQuery } from "@/entities/user/api/useStudentProfileQuery";
 import { useUserBasicInfo } from "@/entities/user/model/useUserBasicInfo";
 import {
-	isStampAlreadyAppliedError,
 	StampAlreadyAppliedDialog,
 	usePartnershipAuthStore,
 	usePartnershipUsageMutation,
@@ -72,7 +71,7 @@ export function PartnershipVerificationPage() {
 			const isGroupParticipant =
 				benefit.type === "GROUP" && groupSession?.role === "PARTICIPANT";
 			if (!isGroupParticipant) {
-				await recordUsage.mutateAsync({
+				const { stampApplied } = await recordUsage.mutateAsync({
 					storeId: store.storeId,
 					adminId: benefit.adminId,
 					adminName: benefit.manager,
@@ -81,14 +80,14 @@ export function PartnershipVerificationPage() {
 					contentId: benefit.id,
 					userIds: benefit.type === "GROUP" ? groupSession?.userIds : undefined,
 				});
+				// 오늘 이미 스탬프 적립 — 제휴 이용은 정상 기록되므로 안내 후 완료 화면으로 이동
+				if (stampApplied === false) {
+					setIsStampNoticeOpen(true);
+					return;
+				}
 			}
 			goToComplete();
-		} catch (error) {
-			// 오늘 이미 스탬프 적립 — 제휴 인증은 정상이므로 안내 후 완료 화면으로 이동
-			if (isStampAlreadyAppliedError(error)) {
-				setIsStampNoticeOpen(true);
-				return;
-			}
+		} catch {
 			Alert.alert("처리 실패", "제휴 사용내역을 기록하지 못했습니다.");
 		}
 	};

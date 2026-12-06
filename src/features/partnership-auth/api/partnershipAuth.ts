@@ -3,6 +3,7 @@ import type {
 	GroupCertificationSessionDetail,
 	PartnershipBenefit,
 	PartnershipUsagePayload,
+	PartnershipUsageResult,
 	VerifiedPartnershipStore,
 } from "../model/types";
 
@@ -221,20 +222,21 @@ export async function getGroupCertificationSessionDetail(
 
 export async function recordPartnershipUsage(
 	payload: Omit<PartnershipUsagePayload, "tableNumber">,
-): Promise<void> {
-	const response = await apiInstance.post<BaseResponse<null>>(
-		"/partnership/usage",
-		{
-			...payload,
-			tableNumber: "99",
-		} satisfies PartnershipUsagePayload,
-	);
+): Promise<PartnershipUsageResult> {
+	const response = await apiInstance.post<
+		BaseResponse<PartnershipUsageResult | null>
+	>("/partnership/usage", {
+		...payload,
+		tableNumber: "99",
+	} satisfies PartnershipUsagePayload);
 
 	if (response.data.isSuccess === false) {
 		throw new Error(
 			response.data.message ?? "제휴 사용내역 기록에 실패했습니다.",
 		);
 	}
+
+	return response.data.result ?? {};
 }
 
 export function parsePartnershipStoreId(value: string): number | null {
