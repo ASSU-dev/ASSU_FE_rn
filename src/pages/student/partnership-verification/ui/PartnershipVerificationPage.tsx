@@ -1,11 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Alert, Image, Pressable, Text, View } from "react-native";
 import { useProfileImageQuery } from "@/entities/user/api/useProfileImageQuery";
 import { useStudentProfileQuery } from "@/entities/user/api/useStudentProfileQuery";
 import { useUserBasicInfo } from "@/entities/user/model/useUserBasicInfo";
 import {
 	buildGroupUsageParams,
+	StampAlreadyAppliedDialog,
 	usePartnershipAuthStore,
 	usePartnershipUsageMutation,
 } from "@/features/partnership-auth";
@@ -40,6 +42,7 @@ export function PartnershipVerificationPage() {
 		(state) => state.analyticsContext,
 	);
 	const recordUsage = usePartnershipUsageMutation();
+	const [isStampNoticeOpen, setIsStampNoticeOpen] = useState(false);
 	const studentDetails = [
 		["학번", studentProfile?.studentNumber],
 		["소속", studentProfile?.department ?? basicInfo?.department],
@@ -53,6 +56,19 @@ export function PartnershipVerificationPage() {
 		["학년/학기", studentProfile?.yearSemester],
 	] as const;
 
+	const goToComplete = () => {
+		if (!benefit) return;
+		router.replace({
+			pathname: "/(protected)/student/partnership-complete",
+			params: { benefit: benefit.benefit },
+		});
+	};
+
+	const handleStampNoticeConfirm = () => {
+		setIsStampNoticeOpen(false);
+		goToComplete();
+	};
+
 	const handleComplete = async () => {
 		if (!store || !benefit) return;
 
@@ -60,7 +76,7 @@ export function PartnershipVerificationPage() {
 			const isGroupParticipant =
 				benefit.type === "GROUP" && groupSession?.role === "PARTICIPANT";
 			if (!isGroupParticipant) {
-				await recordUsage.mutateAsync({
+				const { stampApplied } = await recordUsage.mutateAsync({
 					storeId: store.storeId,
 					adminId: benefit.adminId,
 					adminName: benefit.manager,
@@ -82,11 +98,13 @@ export function PartnershipVerificationPage() {
 							)
 						: {}),
 				});
+				// 오늘 이미 스탬프 적립 — 제휴 이용은 정상 기록되므로 안내 후 완료 화면으로 이동
+				if (stampApplied === false) {
+					setIsStampNoticeOpen(true);
+					return;
+				}
 			}
-			router.replace({
-				pathname: "/(protected)/student/partnership-complete",
-				params: { benefit: benefit.benefit },
-			});
+			goToComplete();
 		} catch {
 			trackEvent("partnership_auth_failed", {
 				fail_stage: "usage_record",
@@ -239,6 +257,10 @@ export function PartnershipVerificationPage() {
 					{recordUsage.isPending ? "처리 중" : "인증 완료"}
 				</MediumButton>
 			</View>
+			<StampAlreadyAppliedDialog
+				visible={isStampNoticeOpen}
+				onConfirm={handleStampNoticeConfirm}
+			/>
 		</PageLayout>
 	);
 }
