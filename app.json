@@ -55,7 +55,7 @@
 			[
 				"expo-notifications",
 				{
-					"icon": "./src/shared/assets/images/android-icon-monochrome.png"
+					"icon": "./src/shared/assets/images/notification-icon-monochrome.png"
 				}
 			],
 			"expo-router",
