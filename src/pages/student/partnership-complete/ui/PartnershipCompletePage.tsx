@@ -29,7 +29,9 @@ export function PartnershipCompletePage() {
 						제휴인증 완료
 					</Text>
 					<Text className="w-full text-center text-lg font-regular leading-caption tracking-caption text-content-secondary">
-						{benefit ?? "제휴 혜택"}
+						{benefit
+							? `${benefit} 혜택이 제공됩니다!`
+							: "제휴 혜택이 제공됩니다!"}
 					</Text>
 				</View>
 
