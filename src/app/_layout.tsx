@@ -1,10 +1,16 @@
 import "@/shared/api";
-import { useForegroundMessage, useInitFcm } from "@/features/device-token";
+import {
+	useForegroundMessage,
+	useInitFcm,
+	useNotificationOpen,
+} from "@/features/device-token";
 import { parseGroupCertificationQr } from "@/features/partnership-auth";
 import { getHomeRouteByRole, initAuth } from "@/shared/api/auth";
 import { initMocks } from "@/shared/api/mocks";
 import { initAnalytics } from "@/shared/lib/analytics/analytics";
 import { useScreenTracking } from "@/shared/lib/analytics/useScreenTracking";
+import { configureForegroundPresentation } from "@/shared/lib/fcm/foregroundNotification";
+import { setupNotificationChannels } from "@/shared/lib/fcm/notificationChannels";
 import { useLoadFonts } from "@/shared/lib/hooks/useLoadFonts";
 import { useStompLifecycle } from "@/shared/lib/stomp/useStompLifecycle";
 import "@/shared/styles/global.styles.css";
@@ -20,6 +26,10 @@ import "react-native-url-polyfill/auto";
 
 initMocks();
 initAnalytics();
+configureForegroundPresentation();
+setupNotificationChannels().catch((error: unknown) => {
+	console.warn("[FCM] 알림 채널 생성 실패:", error);
+});
 
 // 비로그인 상태의 진입 화면
 const REGISTER_ROUTE = "/(auth)/register";
@@ -64,9 +74,10 @@ export const unstable_settings = {
 };
 
 // QueryClientProvider 안에서 실행되어야 하는 FCM 훅을 별도 컴포넌트로 분리
-function FcmInitializer() {
+function FcmInitializer({ navigationReady }: { navigationReady: boolean }) {
 	useInitFcm();
 	useForegroundMessage();
+	useNotificationOpen(navigationReady);
 	return null;
 }
 
@@ -81,6 +92,8 @@ export default function RootLayout() {
 	const [authReady, setAuthReady] = useState(false);
 	const [initialRoute, setInitialRoute] = useState<string | null>(null);
 	const hasRedirected = useRef(false);
+	// 첫 화면 replace 이후에 알림 탭 이동을 해야 이동이 덮어써지지 않음
+	const [initialRedirectDone, setInitialRedirectDone] = useState(false);
 
 	useEffect(() => {
 		const init = async () => {
@@ -115,6 +128,7 @@ export default function RootLayout() {
 		if (authReady && initialRoute && !hasRedirected.current) {
 			hasRedirected.current = true;
 			router.replace(initialRoute as never);
+			setInitialRedirectDone(true);
 		}
 	}, [authReady, initialRoute]);
 
@@ -127,7 +141,7 @@ export default function RootLayout() {
 			<QueryClientProvider client={queryClient}>
 				<SafeAreaProvider>
 					<KeyboardProvider>
-						<FcmInitializer />
+						<FcmInitializer navigationReady={initialRedirectDone} />
 						<AnalyticsScreenTracker />
 						<Stack>
 							<Stack.Screen name="index" options={{ headerShown: false }} />
