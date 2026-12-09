@@ -1,5 +1,9 @@
 import "@/shared/api";
-import { useForegroundMessage, useInitFcm } from "@/features/device-token";
+import {
+	useForegroundMessage,
+	useInitFcm,
+	useNotificationOpen,
+} from "@/features/device-token";
 import { parseGroupCertificationQr } from "@/features/partnership-auth";
 import { getHomeRouteByRole, initAuth } from "@/shared/api/auth";
 import { initMocks } from "@/shared/api/mocks";
@@ -67,6 +71,7 @@ export const unstable_settings = {
 function FcmInitializer() {
 	useInitFcm();
 	useForegroundMessage();
+	useNotificationOpen();
 	return null;
 }
 
