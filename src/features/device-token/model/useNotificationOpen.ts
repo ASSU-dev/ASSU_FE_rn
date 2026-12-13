@@ -40,7 +40,7 @@ function getOpenKey(data: NotificationData, fallback: string | undefined) {
 		: fallback;
 }
 
-// 알림 탭 → data.deeplink로 화면 이동
+// 알림 탭 → data.deeplink(없으면 type·refId)로 화면 이동
 // - OS가 띄운 알림(백그라운드·종료): RNFB onNotificationOpenedApp / getInitialNotification
 // - 앱이 띄운 포그라운드 알림, iOS 원격 알림: expo-notifications 응답 리스너
 // enabled는 RootLayout의 첫 화면 replace가 끝난 뒤 true가 되어야 함 (이동이 덮어써지지 않도록)
@@ -56,7 +56,7 @@ export function useNotificationOpen(enabled: boolean) {
 			// iOS에서는 같은 탭이 RNFB와 expo-notifications 양쪽으로 전달될 수 있음
 			if (key && lastOpenKeyRef.current === key) return;
 			lastOpenKeyRef.current = key;
-			router.push(resolveNotificationRoute(data.deeplink, currentRole));
+			router.push(resolveNotificationRoute(data, currentRole));
 		}
 
 		function openRemoteMessage(message: RemoteMessage) {
