@@ -216,7 +216,7 @@ export function PartnershipGroupParticipantPage() {
 		if (!isComplete) return;
 		router.replace({
 			pathname: "/(protected)/student/partnership-complete",
-			params: { benefit: benefit.contents },
+			params: { benefit: benefit.benefit },
 		});
 	};
 

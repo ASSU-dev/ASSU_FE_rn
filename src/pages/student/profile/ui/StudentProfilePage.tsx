@@ -42,6 +42,11 @@ export function StudentProfilePage() {
 
 	const myAccountItems: AccountMenuItemProps[] = [
 		{
+			label: "알림설정",
+			iconName: "bell",
+			onPress: () => router.push("../notification-settings"),
+		},
+		{
 			label: "로그아웃",
 			iconName: "exitRight",
 			onPress: () => setIsLogoutOpen(true),

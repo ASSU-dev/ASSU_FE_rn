@@ -24,6 +24,8 @@ export type {
 	PartnershipAnalyticsContext,
 	PartnershipBenefit,
 	PartnershipUsagePayload,
+	PartnershipUsageResult,
 	VerifiedPartnershipStore,
 } from "./model/types";
 export { usePartnershipAuthStore } from "./model/usePartnershipAuthStore";
+export { StampAlreadyAppliedDialog } from "./ui/StampAlreadyAppliedDialog";
