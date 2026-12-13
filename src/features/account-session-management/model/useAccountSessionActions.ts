@@ -25,7 +25,12 @@ export function useAccountSessionActions() {
 			const deviceTokenId = await getDeviceTokenId();
 
 			if (deviceTokenId !== null) {
-				await unregisterDeviceToken(deviceTokenId);
+				// 서버에서 이미 삭제된 토큰(404) 등으로 실패해도 로그아웃은 진행
+				try {
+					await unregisterDeviceToken(deviceTokenId);
+				} catch (error) {
+					console.warn("[FCM] 토큰 해제 실패:", error);
+				}
 				await deleteDeviceTokenId();
 			}
 

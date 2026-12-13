@@ -52,6 +52,12 @@
 			"@react-native-firebase/app",
 			"@react-native-firebase/analytics",
 			"@react-native-firebase/messaging",
+			[
+				"expo-notifications",
+				{
+					"icon": "./src/shared/assets/images/notification-icon-monochrome.png"
+				}
+			],
 			"expo-router",
 			[
 				"expo-camera",

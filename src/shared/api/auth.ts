@@ -3,6 +3,7 @@ import { type UserRole, useAuthStore } from "@/shared/lib/auth/authStore";
 import { apiInstance } from "./instance";
 import {
 	deleteAccessToken,
+	deleteFcmRegistration,
 	deleteRefreshToken,
 	deleteUserBasicInfo,
 	deleteUserMemberId,
@@ -111,6 +112,8 @@ export async function clearTokens() {
 	initAuthResult = { isLoggedIn: false, role: null };
 	initAuthPromise = null;
 	await deleteUserBasicInfo();
+	// 다음 로그인 시 FCM 토큰을 반드시 재등록하도록 등록 기록 삭제
+	await deleteFcmRegistration();
 }
 
 /** 앱 시작 시 SecureStore의 refreshToken으로 자동 로그인 시도. 역할 포함 반환 */
