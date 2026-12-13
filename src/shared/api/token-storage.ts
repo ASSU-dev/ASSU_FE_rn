@@ -60,18 +60,48 @@ export async function deleteUserRole() {
 	await SecureStore.deleteItemAsync(USER_ROLE_KEY);
 }
 
-const FCM_TOKEN_KEY = "fcmDeviceToken";
+const FCM_REGISTRATION_KEY = "fcmRegistration";
 
-export async function setFcmDeviceToken(token: string) {
-	await SecureStore.setItemAsync(FCM_TOKEN_KEY, token);
+/** 서버에 FCM 토큰을 마지막으로 등록한 기록. 어느 회원·서버로 등록했는지까지 저장 */
+export interface FcmRegistration {
+	token: string;
+	memberId: number | null;
+	apiBaseUrl: string;
+	registeredAt: number;
 }
 
-export async function getFcmDeviceToken() {
-	return SecureStore.getItemAsync(FCM_TOKEN_KEY);
+function isFcmRegistration(value: unknown): value is FcmRegistration {
+	if (typeof value !== "object" || value === null) return false;
+	const record: Record<string, unknown> = { ...value };
+	return (
+		typeof record.token === "string" &&
+		(typeof record.memberId === "number" || record.memberId === null) &&
+		typeof record.apiBaseUrl === "string" &&
+		typeof record.registeredAt === "number"
+	);
 }
 
-export async function deleteFcmDeviceToken() {
-	await SecureStore.deleteItemAsync(FCM_TOKEN_KEY);
+export async function setFcmRegistration(registration: FcmRegistration) {
+	await SecureStore.setItemAsync(
+		FCM_REGISTRATION_KEY,
+		JSON.stringify(registration),
+	);
+}
+
+export async function getFcmRegistration(): Promise<FcmRegistration | null> {
+	const value = await SecureStore.getItemAsync(FCM_REGISTRATION_KEY);
+	if (!value) return null;
+
+	try {
+		const parsed: unknown = JSON.parse(value);
+		return isFcmRegistration(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+}
+
+export async function deleteFcmRegistration() {
+	await SecureStore.deleteItemAsync(FCM_REGISTRATION_KEY);
 }
 
 export async function setUserBasicInfo(basicInfo: UserBasicInfo) {
